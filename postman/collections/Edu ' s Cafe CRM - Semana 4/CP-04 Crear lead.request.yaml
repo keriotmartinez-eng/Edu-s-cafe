@@ -1,0 +1,11 @@
+$kind: http-request
+url: http://127.0.0.1:8000/api/leads/
+method: POST
+body:
+  type: json
+  content: '{"nombre": "Carlos Pérez", "correo": "carlos@example.com", "telefono": "88889999", "interes": "Pastel de chocolate", "mensaje": "Solicita información", "fuente": "whatsapp"}'
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0v0r}}"
+order: 4000

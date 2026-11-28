@@ -1,0 +1,11 @@
+$kind: http-request
+name: "CP-06 Filtrar por estado:"
+url: http://127.0.0.1:8000/api/leads/?estado=nuevo
+method: GET
+queryParams:
+  estado: nuevo
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0v0r}}"
+order: 6000
