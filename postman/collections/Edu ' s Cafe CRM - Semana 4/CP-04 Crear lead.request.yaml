@@ -7,5 +7,5 @@ body:
 auth:
   type: bearer
   credentials:
-    token: "{{json_web_token_0v0r}}"
+    token: "{{json_web_token_0xob}}"
 order: 4000

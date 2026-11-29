@@ -3,5 +3,5 @@ url: http://127.0.0.1:8000/api/auth/token/
 method: POST
 body:
   type: json
-  content: '{"username": "admin", "password": "1234"}'
+  content: '{"username": "admin", "password": "12345678"}'
 order: 1000
