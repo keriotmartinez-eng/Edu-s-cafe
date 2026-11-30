@@ -36,5 +36,19 @@ services:
       db:
         condition: service_healthy
 
+  frontend:
+    build: ./frontend
+    container_name: edus_cafe_frontend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_URL: http://localhost:8000/api
+      VITE_USE_MOCK: "false"
+    depends_on:
+      - web
+
 volumes:
   postgres_data:
