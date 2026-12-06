@@ -23,15 +23,18 @@ class Lead(models.Model):
     telefono = models.CharField(max_length=20)
     interes = models.CharField(max_length=200)
     mensaje = models.TextField(blank=True)
+
     fuente = models.CharField(
         max_length=20,
         choices=Fuente.choices
     )
+
     estado = models.CharField(
         max_length=20,
         choices=Estado.choices,
         default=Estado.NUEVO
     )
+
     asignado_a = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
@@ -39,6 +42,7 @@ class Lead(models.Model):
         blank=True,
         related_name="leads_asignados"
     )
+
     creado_en = models.DateTimeField(auto_now_add=True)
     actualizado_en = models.DateTimeField(auto_now=True)
 
@@ -55,18 +59,22 @@ class Interaccion(models.Model):
         WHATSAPP = "whatsapp", "WhatsApp"
         CORREO = "correo", "Correo"
         REUNION = "reunion", "Reunión"
+        CAMBIO_ESTADO = "cambio_estado", "Cambio de estado"
 
     lead = models.ForeignKey(
         Lead,
         on_delete=models.CASCADE,
         related_name="interacciones"
     )
+
     tipo = models.CharField(
         max_length=20,
         choices=Tipo.choices
     )
+
     nota = models.TextField()
     fecha = models.DateTimeField()
+
     registrado_por = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,

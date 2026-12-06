@@ -1,13 +1,10 @@
+from django.contrib.auth import get_user_model
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
-from .models import Lead
+from .models import Lead, Interaccion
 
 
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
-    """
-    Devuelve access, refresh y el objeto 'usuario' con su rol
-    según el Contrato de API.
-    """
     def validate(self, attrs):
         data = super().validate(attrs)
         user = self.user
@@ -17,18 +14,24 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         else:
             rol = "vendedor"
 
-        nombre_completo = f"{user.first_name} {user.last_name}".strip() or user.username
-
         data["usuario"] = {
             "id": user.id,
             "username": user.username,
-            "nombre": nombre_completo,
-            "rol": rol,
+            "nombre": user.get_full_name() or user.username,
+            "rol": rol
         }
+
         return data
 
 
 class LeadSerializer(serializers.ModelSerializer):
+    asignado_a = serializers.SlugRelatedField(
+        slug_field="username",
+        queryset=get_user_model().objects.all(),
+        required=False,
+        allow_null=True
+    )
+
     class Meta:
         model = Lead
         fields = [
@@ -42,59 +45,76 @@ class LeadSerializer(serializers.ModelSerializer):
             "estado",
             "asignado_a",
             "creado_en",
-            "actualizado_en",
+            "actualizado_en"
         ]
-        read_only_fields = ["id", "creado_en", "actualizado_en"]
+
+        read_only_fields = [
+            "id",
+            "estado",
+            "creado_en",
+            "actualizado_en"
+        ]
+
         extra_kwargs = {
             "nombre": {
                 "required": True,
-                "allow_blank": False,
-                "error_messages": {
-                    "required": "Este campo es obligatorio.",
-                    "blank": "El nombre no puede estar vacío.",
-                    "max_length": "El nombre no puede exceder los 150 caracteres.",
-                },
+                "allow_blank": False
             },
             "correo": {
                 "required": True,
-                "allow_blank": False,
-                "error_messages": {
-                    "required": "Este campo es obligatorio.",
-                    "blank": "Este campo es obligatorio.",
-                    "invalid": "Ingrese un correo electrónico válido.",
-                },
+                "allow_blank": False
             },
             "telefono": {
                 "required": True,
-                "allow_blank": False,
-                "error_messages": {
-                    "required": "Este campo es obligatorio.",
-                    "blank": "El teléfono no puede estar vacío.",
-                },
+                "allow_blank": False
             },
             "interes": {
                 "required": True,
-                "allow_blank": False,
-                "error_messages": {
-                    "required": "Este campo es obligatorio.",
-                    "blank": "El producto de interés es obligatorio.",
-                },
+                "allow_blank": False
             },
             "fuente": {
-                "required": True,
-                "error_messages": {
-                    "required": "Este campo es obligatorio.",
-                    "invalid_choice": "La fuente seleccionada no es válida.",
-                },
-            },
-            "estado": {
-                "error_messages": {
-                    "invalid_choice": "El estado seleccionado no es válido.",
-                },
-            },
+                "required": True
+            }
         }
 
-    def to_representation(self, instance):
-        rep = super().to_representation(instance)
-        rep["asignado_a"] = instance.asignado_a.username if instance.asignado_a else None
-        return rep
+
+class EstadoLeadSerializer(serializers.Serializer):
+    estado = serializers.ChoiceField(
+        choices=Lead.Estado.choices,
+        error_messages={
+            "required": "El estado es obligatorio.",
+            "invalid_choice": "El estado seleccionado no es válido."
+        }
+    )
+
+
+class InteraccionSerializer(serializers.ModelSerializer):
+    registrado_por = serializers.CharField(
+        source="registrado_por.username",
+        read_only=True
+    )
+
+    class Meta:
+        model = Interaccion
+        fields = [
+            "id",
+            "lead",
+            "tipo",
+            "nota",
+            "fecha",
+            "registrado_por"
+        ]
+
+        read_only_fields = [
+            "id",
+            "lead",
+            "registrado_por"
+        ]
+
+    def validate_tipo(self, value):
+        if value == Interaccion.Tipo.CAMBIO_ESTADO:
+            raise serializers.ValidationError(
+                "Este tipo de interacción se registra automáticamente."
+            )
+
+        return value
