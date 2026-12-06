@@ -1,17 +1,12 @@
-# Dependencias
 node_modules/
-
-# Archivos privados
 .env
-
-# Configuraciones locales
+.env.*
+!.env.example
 .vscode/
-
-# Archivos del sistema
 .DS_Store
 Thumbs.db
 .venv/
 __pycache__/
 *.pyc
 db.sqlite3
-.env
+staticfiles/
