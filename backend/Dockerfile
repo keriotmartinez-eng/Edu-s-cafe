@@ -16,4 +16,4 @@ COPY . .
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "python manage.py collectstatic --noinput && python manage.py migrate && gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000}"]
+CMD ["sh", "-c", "python manage.py collectstatic --noinput && python manage.py migrate && if [ \"$SEED_DEMO\" = \"true\" ]; then python manage.py seed_demo || exit 1; fi && gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000}"]
