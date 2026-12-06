@@ -40,6 +40,7 @@ const iconosInteraccion = {
   whatsapp: MessageCircle,
   correo: Mail,
   reunion: Users,
+  cambio_estado: Clock,
 };
 
 const nombresInteraccion = {
@@ -47,6 +48,7 @@ const nombresInteraccion = {
   whatsapp: "WhatsApp",
   correo: "Correo",
   reunion: "Reunión",
+  cambio_estado: "Cambio de Estado",
 };
 
 function fechaLocal() {
@@ -132,6 +134,7 @@ export default function LeadDetail() {
 
       setLead(actualizado);
       setEstado(actualizado.estado);
+      setInteracciones(await getInteracciones(lead.id));
       setExito("Estado actualizado correctamente.");
     } catch (err) {
       setError(
@@ -394,7 +397,7 @@ export default function LeadDetail() {
           ) : (
             <div className="interaction-list">
               {interacciones.map((item) => {
-                const Icono = iconosInteraccion[item.tipo];
+                const Icono = iconosInteraccion[item.tipo] || Clock;
 
                 return (
                   <article

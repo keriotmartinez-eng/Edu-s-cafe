@@ -19,7 +19,8 @@ export type TipoInteraccion =
   | "llamada"
   | "whatsapp"
   | "correo"
-  | "reunion";
+  | "reunion"
+  | "cambio_estado";
 
 export interface Usuario {
   id: number;
@@ -64,7 +65,13 @@ export interface LoginResponse {
   usuario: Usuario;
 }
 
-export type LeadInput = Omit<
-  Lead,
-  "id" | "creado_en" | "actualizado_en"
->;
+export interface LeadInput {
+  nombre: string;
+  correo: string;
+  telefono: string;
+  interes: string;
+  mensaje: string;
+  fuente: FuenteLead;
+  estado?: EstadoLead;
+  asignado_a?: string | null;
+}

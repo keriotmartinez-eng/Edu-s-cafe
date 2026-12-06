@@ -18,6 +18,7 @@ export default function LeadForm() {
   const { id } = useParams();
   const navigate = useNavigate();
   const editando = Boolean(id);
+  const usuario = getUsuario();
 
   const [datos, setDatos] = useState<LeadInput>({
     nombre: "",
@@ -27,7 +28,7 @@ export default function LeadForm() {
     mensaje: "",
     fuente: "instagram",
     estado: "nuevo",
-    asignado_a: getUsuario()?.username || null,
+    asignado_a: usuario?.username || null,
   });
 
   const [cargando, setCargando] = useState(editando);
@@ -98,12 +99,15 @@ export default function LeadForm() {
 
     try {
       const datosLimpios = {
-        ...datos,
         nombre: datos.nombre.trim(),
         correo: datos.correo.trim(),
         telefono: datos.telefono.trim(),
         interes: datos.interes.trim(),
         mensaje: datos.mensaje.trim(),
+        fuente: datos.fuente,
+        ...(usuario?.rol === "administrador" && {
+          asignado_a: datos.asignado_a,
+        }),
       };
 
       const lead = editando
@@ -207,7 +211,9 @@ export default function LeadForm() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="telefono">Teléfono *</label>
+              <label htmlFor="telefono">
+                Teléfono *
+              </label>
 
               <input
                 id="telefono"

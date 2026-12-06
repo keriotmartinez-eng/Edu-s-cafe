@@ -249,6 +249,7 @@ export async function createLead(
 
   const nuevoLead: Lead = {
     ...datos,
+    asignado_a: datos.asignado_a ?? null,
     id: Math.max(0, ...leads.map((l) => l.id)) + 1,
     estado: "nuevo",
     creado_en: fecha,
